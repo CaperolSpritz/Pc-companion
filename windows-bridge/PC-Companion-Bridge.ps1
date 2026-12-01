@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-    PC-Companion Bridge (v1.6.2) - Script PowerShell user-space per Pixel 6a
+    PC-Companion Bridge (v1.6.3) - Script PowerShell user-space per Pixel 6a
     Comunica bidirezionalmente via Bluetooth RFCOMM nativo (Winsock AF_BTH)
     Include:
       - Auto-terminazione istanze precedenti dello script
@@ -13,7 +13,7 @@
 
 $ErrorActionPreference = 'SilentlyContinue'
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
-$Host.UI.RawUI.WindowTitle = "PC-Companion Bridge v1.6.2 (Bluetooth RFCOMM + OPTA & Antigravity Monitor)"
+$Host.UI.RawUI.WindowTitle = "PC-Companion Bridge v1.6.3 (Bluetooth RFCOMM + OPTA & Antigravity Monitor)"
 
 # 0. Termina automaticamente eventuali vecchie istanze di PC-Companion-Bridge.ps1 rimaste in background
 Get-CimInstance Win32_Process -Filter "Name = 'powershell.exe'" | Where-Object {
@@ -24,7 +24,7 @@ Get-CimInstance Win32_Process -Filter "Name = 'powershell.exe'" | Where-Object {
 }
 
 Write-Host "================================================================" -ForegroundColor Cyan
-Write-Host "   PC-COMPANION BRIDGE v1.6.2 - Media, Monitor, OPTA & AGY      " -ForegroundColor Cyan
+Write-Host "   PC-COMPANION BRIDGE v1.6.3 - Media, Monitor, OPTA & AGY      " -ForegroundColor Cyan
 Write-Host "   Connessione diretta Bluetooth RFCOMM (Zero ADB / Zero Admin) " -ForegroundColor Gray
 Write-Host "================================================================" -ForegroundColor Cyan
 Write-Host ""

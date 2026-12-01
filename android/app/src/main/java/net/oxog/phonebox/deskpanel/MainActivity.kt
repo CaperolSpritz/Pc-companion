@@ -5,6 +5,7 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.ActivityInfo
 import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
@@ -80,6 +81,9 @@ class MainActivity : Activity(), SensorEventListener {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val savedOrient = getSharedPreferences("pcc_prefs", Context.MODE_PRIVATE)
+            .getString("orientation", "reverse") ?: "reverse"
+        applyScreenOrientation(savedOrient)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         window.decorView.setBackgroundColor(0xFF000000.toInt())
 
@@ -245,9 +249,27 @@ class MainActivity : Activity(), SensorEventListener {
         }
     }
 
+    private fun applyScreenOrientation(mode: String) {
+        requestedOrientation = when (mode) {
+            "standard" -> ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+            "sensor" -> ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+            else -> ActivityInfo.SCREEN_ORIENTATION_REVERSE_LANDSCAPE
+        }
+    }
+
     override fun onAccuracyChanged(sensor: Sensor, accuracy: Int) {}
 
     inner class Bridge {
+        @JavascriptInterface
+        fun setOrientation(mode: String) {
+            getSharedPreferences("pcc_prefs", Context.MODE_PRIVATE)
+                .edit()
+                .putString("orientation", mode)
+                .apply()
+            runOnUiThread {
+                applyScreenOrientation(mode)
+            }
+        }
         @JavascriptInterface
         fun haptic() {
             val v = getSystemService(Context.VIBRATOR_SERVICE) as Vibrator? ?: return

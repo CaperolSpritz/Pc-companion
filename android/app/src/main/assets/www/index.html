@@ -1610,7 +1610,7 @@
   <div id="oledModal" class="modal-backdrop" onclick="if(event.target===this)closeModals()">
     <div class="modal-card">
       <div class="modal-head">
-        <span>🛡️ Protezione AMOLED &amp; Rotazione (v1.6.2)</span>
+        <span>🛡️ Protezione AMOLED &amp; Rotazione (v1.6.3)</span>
         <button class="close-btn" onclick="closeModals()">Chiudi</button>
       </div>
       <div id="oledPhoneDiag" style="padding:8px 11px; border-radius:11px; background:rgba(255,255,255,0.04); border:1px solid var(--line); font-size:11.5px; color:#d1d5db;">
@@ -1618,6 +1618,10 @@
       </div>
       <div style="font-size:12px; color:var(--muted);">
         Il <b>Pixel Shift Orbitale</b> (±3px ogni 60s) e il <b>Watchdog Anti-Schermo Bianco</b> sono sempre attivi. A PC bloccato (<code>Win+L</code>) lo schermo resta visibile per <b>20 min</b> su OPTA/Antigravity e poi si spegne.
+      </div>
+      <div>
+        <div style="font-size:12px; color:var(--muted); margin-bottom:6px;">Orientamento Display (Docking Station 3D):</div>
+        <div id="orientChips" class="opt-group"></div>
       </div>
       <div>
         <div style="font-size:12px; color:var(--muted); margin-bottom:6px;">Rotazione Automatica Schermate:</div>
@@ -1671,6 +1675,7 @@
     // --- Configurazione persistente (Default Meteo: Avigliana TO - 10098 Frazione Drubiaglio) ---
     const defaultCfg = {
       theme: 'amoled',
+      orientation: 'reverse', // 'reverse' = Dock 180° (tasti in basso), 'standard' = tasti in alto, 'sensor' = auto
       rotateSec: 0, // 0 = Mai, 30 = 30 sec, 60 = 1 min, 300 = 5 min
       idleDimMin: 3,
       saverMin: 10,
@@ -1679,6 +1684,7 @@
       lon: 7.3942
     };
     let cfg = Object.assign({}, defaultCfg, JSON.parse(localStorage.getItem('pcc_cfg') || '{}'));
+    if (!cfg.orientation) cfg.orientation = 'reverse';
     // Migra automaticamente il vecchio default Milano su Avigliana (Drubiaglio)
     if (cfg.city === 'Milano' && Math.abs(Number(cfg.lat) - 45.4642) < 0.01) {
       cfg.city = defaultCfg.city;
@@ -1686,15 +1692,20 @@
       cfg.lon = defaultCfg.lon;
       localStorage.setItem('pcc_cfg', JSON.stringify(cfg));
     }
+    function applyOrientation() {
+      try { A && A.setOrientation && A.setOrientation(cfg.orientation || 'reverse'); } catch (_) {}
+    }
     function saveCfg() {
       localStorage.setItem('pcc_cfg', JSON.stringify(cfg));
       applyTheme();
+      applyOrientation();
       updateRotationUi();
     }
     function applyTheme() {
       document.body.setAttribute('data-theme', cfg.theme || 'amoled');
     }
     applyTheme();
+    applyOrientation();
 
     function haptic() {
       try { A && A.haptic(); } catch (_) {}
@@ -3159,6 +3170,18 @@
 
     function openOledModal() {
       haptic();
+      const orBox = document.getElementById('orientChips');
+      if (orBox) {
+        orBox.innerHTML = '';
+        [['reverse', '🔄 Dock 180° (Tasti in basso)'], ['standard', 'Standard (Tasti in alto)'], ['sensor', 'Sensore Auto']].forEach(([val, lbl]) => {
+          const b = document.createElement('button');
+          b.className = 'opt-chip' + ((cfg.orientation || 'reverse') === val ? ' on' : '');
+          b.textContent = lbl;
+          b.onclick = () => { cfg.orientation = val; saveCfg(); openOledModal(); };
+          orBox.appendChild(b);
+        });
+      }
+
       const rotBox = document.getElementById('rotChips');
       rotBox.innerHTML = '';
       ROT_STEPS.forEach(([val, lbl]) => {
